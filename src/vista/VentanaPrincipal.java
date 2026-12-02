@@ -85,8 +85,14 @@ public class VentanaPrincipal extends JFrame {
     // --- practica 8 ---
     private PanelConvolucion panelConvolucion;
     
+    // --- practica 9 ---
     private PanelFiltrosNoLineales panelFiltrosNoLineales;
+    
+    // --- practica 10 ---
+    private PanelMorfologia panelMorfologia;
 
+    // --- practica 11 --
+    private PanelMorfologiaGris panelMorfologiaGris;
 
     private final JFileChooser selectorArchivo;
 
@@ -123,8 +129,16 @@ public class VentanaPrincipal extends JFrame {
         
         // pestaña 8 Filtros lineales
         panelConvolucion = new PanelConvolucion();
-                
+        
+        // pestaña 9
         panelFiltrosNoLineales = new PanelFiltrosNoLineales();
+        
+        // pestaña 10
+        panelMorfologia = new PanelMorfologia();
+
+        // pestaña 11 
+        panelMorfologiaGris = new PanelMorfologiaGris();
+
 
         JTabbedPane pestanas = new JTabbedPane();
         pestanas.addTab("Práctica 1: Brillo y contraste", panelPractica1);
@@ -136,6 +150,10 @@ public class VentanaPrincipal extends JFrame {
         pestanas.addTab("Práctica 7: Ecualización", panelEcualizacion);
         pestanas.addTab("Práctica 8: Convolución y filtros", panelConvolucion);
         pestanas.addTab("Práctica 9: Filtros no lineales", panelFiltrosNoLineales);
+        pestanas.addTab("Práctica 10: Morfología binaria", panelMorfologia);
+        pestanas.addTab("Práctica 11: Lattices", panelMorfologiaGris);
+
+
 
         add(pestanas, BorderLayout.CENTER);
 
@@ -316,6 +334,14 @@ public class VentanaPrincipal extends JFrame {
     
     public PanelFiltrosNoLineales getPanelFiltrosNoLineales() { 
         return panelFiltrosNoLineales; 
+    }
+    
+    public PanelMorfologia getPanelMorfologia() {
+        return panelMorfologia;
+    }
+    
+    public PanelMorfologiaGris getPanelMorfologiaGris() {
+       return panelMorfologiaGris;
     }
     
 }
