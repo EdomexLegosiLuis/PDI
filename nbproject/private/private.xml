@@ -10,6 +10,13 @@
             <file>file:/home/luis/NetBeansProjects/PDI/src/modelo/ModificadorHistograma.java</file>
             <file>file:/home/luis/NetBeansProjects/PDI/src/controlador/ControladorModificarHistograma.java</file>
             <file>file:/home/luis/NetBeansProjects/PDI/src/modelo/ConversorEspacioColor.java</file>
+            <file>file:/home/luis/NetBeansProjects/PDI/src/controlador/ControladorEcualizacion.java</file>
+            <file>file:/home/luis/NetBeansProjects/PDI/src/controlador/ControladorPrincipal.java</file>
+            <file>file:/home/luis/NetBeansProjects/PDI/src/modelo/BibliotecaFiltros.java</file>
+            <file>file:/home/luis/NetBeansProjects/PDI/src/modelo/Convolucionador.java</file>
+            <file>file:/home/luis/NetBeansProjects/PDI/src/modelo/Filtro.java</file>
+            <file>file:/home/luis/NetBeansProjects/PDI/src/vista/PanelConvolucion.java</file>
+            <file>file:/home/luis/NetBeansProjects/PDI/src/controlador/ControladorConvolucion.java</file>
         </group>
     </open-files>
 </project-private>

@@ -7,24 +7,19 @@ package modelo;
  *
  *      g(x, y) = SUMA_i SUMA_j  h(i, j) * f(x - i, y - j)
  *
- * f = imagen, h = kernel, g = resultado. En el cálculo práctico esto
- * equivale a girar el kernel 180 grados y deslizarlo sobre la imagen,
- * multiplicando y sumando (correlación con el kernel girado). Si se pide
- * "correlación" simplemente no se gira el kernel.
+ * Equivale a girar el kernel 180 grados y deslizarlo sobre la imagen. Si se
+ * pide "correlación" simplemente no se gira el kernel.
  *
- * ANCLA: el centro del kernel es la posición (alto/2, ancho/2) con
- * división entera. En kernels de tamaño par (Roberts 2x2) queda abajo y a
- * la derecha del centro geométrico.
+ * ANCLA: el centro del kernel es (alto/2, ancho/2) con división entera.
  *
- * BORDES: para calcular los pixeles de la orilla se rellena la imagen
- * (una sola vez) con:
- *   CEROS:    valor 0 (la orilla se oscurece)
- *   REPLICAR: se repite el pixel de la orilla
- *   ESPEJO:   se refleja la imagen hacia afuera
+ * BORDES (la imagen se rellena una sola vez):
+ *   CEROS:     valor 0
+ *   REPLICAR:  se repite el pixel de la orilla
+ *   ESPEJO:    se refleja la imagen hacia afuera
+ *   PERIODICO: la imagen se repite en todas direcciones (como indican los
+ *              apuntes 3.3.1)
  *
- * El resultado es float y NO se recorta: puede tener negativos o pasar de
- * 255 (por ejemplo en los pasa altas). El recorte lo decide quien lo
- * muestre (ver FiltradorImagen).
+ * El resultado es float y NO se recorta.
  *
  * @author sdelaot
  */
@@ -34,7 +29,8 @@ public class Convolucionador {
     public enum Borde {
         CEROS("Ceros (relleno con 0)"),
         REPLICAR("Replicar el borde"),
-        ESPEJO("Reflejar (espejo)");
+        ESPEJO("Reflejar (espejo)"),
+        PERIODICO("Periódico (como en los apuntes)");
 
         private final String nombre;
 
@@ -48,14 +44,6 @@ public class Convolucionador {
         }
     }
 
-    /**
-     * Convoluciona un canal con un kernel.
-     *
-     * @param f canal [alto][ancho]
-     * @param voltear true = convolución (kernel girado 180), false =
-     *        correlación
-     * @return matriz [alto][ancho] sin recortar
-     */
     public float[][] convolucionar(float[][] f, Kernel kernel, Borde borde,
             boolean voltear) {
         int alto = f.length;
@@ -65,7 +53,6 @@ public class Convolucionador {
         int ay = kh / 2;
         int ax = kw / 2;
 
-        // pesos en el orden en que se multiplican
         double[][] w = new double[kh][kw];
         for (int m = 0; m < kh; m++) {
             for (int n = 0; n < kw; n++) {
@@ -75,7 +62,6 @@ public class Convolucionador {
             }
         }
 
-        // imagen con el borde añadido: p[y + ay][x + ax] = f[y][x]
         float[][] p = rellenar(f, borde, ay, ax, kh - 1 - ay, kw - 1 - ax);
 
         float[][] g = new float[alto][ancho];
@@ -95,39 +81,45 @@ public class Convolucionador {
         return g;
     }
 
-    /**
-     * Aplica un filtro (uno o varios kernels) a un canal.
-     */
+    /** Aplica un filtro (uno o varios kernels) a un canal. */
     public float[][] aplicar(float[][] f, Filtro filtro, Borde borde,
             boolean voltear) {
         java.util.List<Kernel> kernels = filtro.getKernels();
-        float[][] resultado = convolucionar(f, kernels.get(0), borde, voltear);
-        if (filtro.getCombinacion() == Filtro.Combinacion.UNICO) {
-            return resultado;
+        Filtro.Combinacion modo = filtro.getCombinacion();
+        float[][] primero = convolucionar(f, kernels.get(0), borde, voltear);
+        if (modo == Filtro.Combinacion.UNICO) {
+            return primero;
         }
 
         int alto = f.length;
         int ancho = f[0].length;
-        boolean magnitud =
-                filtro.getCombinacion() == Filtro.Combinacion.MAGNITUD;
-        // acumulador: suma de cuadrados (magnitud) o máximo de |Gk|
         float[][] acumulado = new float[alto][ancho];
         for (int k = 0; k < kernels.size(); k++) {
-            float[][] gk = (k == 0) ? resultado
+            float[][] gk = (k == 0) ? primero
                     : convolucionar(f, kernels.get(k), borde, voltear);
             for (int y = 0; y < alto; y++) {
                 for (int x = 0; x < ancho; x++) {
                     float v = gk[y][x];
-                    if (magnitud) {
-                        acumulado[y][x] += v * v;
-                    } else {
-                        acumulado[y][x] = Math.max(acumulado[y][x],
-                                Math.abs(v));
+                    switch (modo) {
+                        case MAGNITUD:
+                            acumulado[y][x] += v * v;
+                            break;
+                        case SUMA:
+                            acumulado[y][x] += Math.abs(v);
+                            break;
+                        case OR:
+                            acumulado[y][x] = (int) acumulado[y][x]
+                                    | (int) Math.min(255,
+                                            Math.round(Math.abs(v)));
+                            break;
+                        default: // MAXIMO
+                            acumulado[y][x] = Math.max(acumulado[y][x],
+                                    Math.abs(v));
                     }
                 }
             }
         }
-        if (magnitud) {
+        if (modo == Filtro.Combinacion.MAGNITUD) {
             for (int y = 0; y < alto; y++) {
                 for (int x = 0; x < ancho; x++) {
                     acumulado[y][x] = (float) Math.sqrt(acumulado[y][x]);
@@ -165,6 +157,8 @@ public class Convolucionador {
                 return 0f;
             case REPLICAR:
                 return f[limitar(y, alto)][limitar(x, ancho)];
+            case PERIODICO:
+                return f[Math.floorMod(y, alto)][Math.floorMod(x, ancho)];
             default:
                 return f[reflejar(y, alto)][reflejar(x, ancho)];
         }

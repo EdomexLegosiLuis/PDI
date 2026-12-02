@@ -9,14 +9,16 @@ import java.util.List;
  * resultados.
  *
  *   UNICO:    un solo kernel; el resultado es la convolución directa.
- *   MAGNITUD: dos kernels (Gx, Gy); resultado = sqrt(Gx^2 + Gy^2).
- *   MAXIMO:   varios kernels (compás); resultado = max |Gk|.
+ *   MAGNITUD: sqrt(G1^2 + G2^2 + ...).
+ *   SUMA:     |G1| + |G2| + ...      (H = Hr + Hc de los apuntes, ec. 3.4)
+ *   OR:       OR bit a bit de |Gk| redondeados a 0..255   (H = Hr | Hc)
+ *   MAXIMO:   max |Gk|  (compás, homogeneidad, diferencia)
  *
  * @author sdelaot
  */
 public class Filtro {
 
-    public enum Combinacion { UNICO, MAGNITUD, MAXIMO }
+    public enum Combinacion { UNICO, MAGNITUD, SUMA, OR, MAXIMO }
 
     private final String nombre;
     private final Combinacion combinacion;
@@ -51,11 +53,22 @@ public class Filtro {
     public String aTexto() {
         StringBuilder sb = new StringBuilder();
         sb.append(descripcion).append("\n\n");
-        if (combinacion == Combinacion.MAGNITUD) {
-            sb.append("Resultado = sqrt(G1^2 + G2^2)\n\n");
-        } else if (combinacion == Combinacion.MAXIMO) {
-            sb.append("Resultado = máximo de |Gk|, k = 1..")
-              .append(kernels.size()).append("\n\n");
+        switch (combinacion) {
+            case MAGNITUD:
+                sb.append("Resultado = sqrt(G1^2 + G2^2)\n\n");
+                break;
+            case SUMA:
+                sb.append("Resultado = |G1| + |G2|\n\n");
+                break;
+            case OR:
+                sb.append("Resultado = |G1| OR |G2| (bit a bit)\n\n");
+                break;
+            case MAXIMO:
+                sb.append("Resultado = máximo de |Gk|, k = 1..")
+                  .append(kernels.size()).append("\n\n");
+                break;
+            default:
+                break;
         }
         for (int i = 0; i < kernels.size(); i++) {
             if (kernels.size() > 1) {

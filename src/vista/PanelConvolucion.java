@@ -68,6 +68,15 @@ public class PanelConvolucion extends JPanel {
     private JButton botonTodasAltas;
     private final JTextArea textoAltas = crearTexto();
     private final GaleriaImagenes galeriaAltas = new GaleriaImagenes();
+    
+    // --- pestaña 4: contornos ---
+    private JSpinner spinnerSigma;
+    private JSpinner spinnerUmbralMH;
+    private JSpinner spinnerBajo;
+    private JSpinner spinnerAlto;
+    private JButton botonMarr;
+    private JButton botonCanny;
+    private final GaleriaImagenes galeriaContornos = new GaleriaImagenes();
 
     public PanelConvolucion() {
         super(new BorderLayout(6, 6));
@@ -78,6 +87,7 @@ public class PanelConvolucion extends JPanel {
                 construirKernelPropio());
         pestanas.addTab("2. Pasa bajas", construirBajas());
         pestanas.addTab("3. Pasa altas", construirAltas());
+        pestanas.addTab("4. Contornos (Marr-Hildreth y Canny)", construirContornos());
         add(pestanas, BorderLayout.CENTER);
     }
 
@@ -209,6 +219,7 @@ public class PanelConvolucion extends JPanel {
         galeriaPropia.setTamanoReal(real);
         galeriaBajas.setTamanoReal(real);
         galeriaAltas.setTamanoReal(real);
+        galeriaContornos.setTamanoReal(real);
     }
 
     // ---------- métodos que usa el controlador para pintar ----------
@@ -233,6 +244,32 @@ public class PanelConvolucion extends JPanel {
     public void setTextoKernelAltas(String texto) {
         textoAltas.setText(texto);
         textoAltas.setCaretPosition(0);
+    }
+    
+    private JPanel construirContornos() {
+    spinnerSigma = new JSpinner(new SpinnerNumberModel(1.4, 0.5, 6.0, 0.1));
+    spinnerUmbralMH = new JSpinner(new SpinnerNumberModel(4.0, 0.0, 100.0, 1.0));
+    spinnerBajo = new JSpinner(new SpinnerNumberModel(5.0, 0.0, 100.0, 1.0));
+    spinnerAlto = new JSpinner(new SpinnerNumberModel(15.0, 0.0, 100.0, 1.0));
+    botonMarr = new JButton("Marr-Hildreth");
+    botonCanny = new JButton("Canny");
+
+    JPanel controles = new JPanel(new FlowLayout(FlowLayout.LEFT));
+    controles.add(new JLabel("Sigma:"));
+    controles.add(spinnerSigma);
+    controles.add(new JLabel("Umbral M-H (% del máx):"));
+    controles.add(spinnerUmbralMH);
+    controles.add(botonMarr);
+    controles.add(new JLabel("TL (%):"));
+    controles.add(spinnerBajo);
+    controles.add(new JLabel("TH (%):"));
+    controles.add(spinnerAlto);
+    controles.add(botonCanny);
+
+    JPanel panel = new JPanel(new BorderLayout(6, 6));
+    panel.add(controles, BorderLayout.NORTH);
+    panel.add(galeriaContornos, BorderLayout.CENTER);
+    return panel;
     }
 
     // ---------- getters usados por el controlador ----------
@@ -312,4 +349,12 @@ public class PanelConvolucion extends JPanel {
     public JButton getBotonTodasAltas() {
         return botonTodasAltas;
     }
+    
+    public void mostrarContornos(List<String> t, List<Image> i) { galeriaContornos.mostrar(t, i); }
+    public double getSigma() { return ((Number) spinnerSigma.getValue()).doubleValue(); }
+    public double getUmbralMH() { return ((Number) spinnerUmbralMH.getValue()).doubleValue(); }
+    public double getBajo() { return ((Number) spinnerBajo.getValue()).doubleValue(); }
+    public double getAlto() { return ((Number) spinnerAlto.getValue()).doubleValue(); }
+    public JButton getBotonMarr() { return botonMarr; }
+    public JButton getBotonCanny() { return botonCanny; }
 }

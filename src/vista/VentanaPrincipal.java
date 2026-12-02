@@ -84,6 +84,9 @@ public class VentanaPrincipal extends JFrame {
     
     // --- practica 8 ---
     private PanelConvolucion panelConvolucion;
+    
+    private PanelFiltrosNoLineales panelFiltrosNoLineales;
+
 
     private final JFileChooser selectorArchivo;
 
@@ -121,6 +124,8 @@ public class VentanaPrincipal extends JFrame {
         // pestaña 8 Filtros lineales
         panelConvolucion = new PanelConvolucion();
                 
+        panelFiltrosNoLineales = new PanelFiltrosNoLineales();
+
         JTabbedPane pestanas = new JTabbedPane();
         pestanas.addTab("Práctica 1: Brillo y contraste", panelPractica1);
         pestanas.addTab("Práctica 2: Histogramas", panelHistogramas);
@@ -130,6 +135,8 @@ public class VentanaPrincipal extends JFrame {
         pestanas.addTab("Práctica 6: Histograma", panelModificarHistograma);
         pestanas.addTab("Práctica 7: Ecualización", panelEcualizacion);
         pestanas.addTab("Práctica 8: Convolución y filtros", panelConvolucion);
+        pestanas.addTab("Práctica 9: Filtros no lineales", panelFiltrosNoLineales);
+
         add(pestanas, BorderLayout.CENTER);
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -304,7 +311,11 @@ public class VentanaPrincipal extends JFrame {
     }
     
     public PanelConvolucion getPanelConvolucion() {
-    return panelConvolucion;
+        return panelConvolucion;
+    }
+    
+    public PanelFiltrosNoLineales getPanelFiltrosNoLineales() { 
+        return panelFiltrosNoLineales; 
     }
     
 }

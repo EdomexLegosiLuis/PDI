@@ -8,6 +8,8 @@ import controlador.ControladorBinarizacion;
 import controlador.ControladorEcualizacion;
 import controlador.ControladorOperaciones;
 import controlador.ControladorModificarHistograma;
+import controlador.ControladorConvolucion;
+import controlador.ControladorFiltrosNoLineales;
 import modelo.ModeloImagen;
 import vista.VentanaPrincipal;
 
@@ -34,6 +36,8 @@ public class Main {
             new ControladorOperaciones(vista.getPanelOperaciones(), modelo);
             new ControladorModificarHistograma(vista.getPanelModificarHistograma(), modelo);
             new ControladorEcualizacion(vista.getPanelEcualizacion(), modelo);
+            new ControladorConvolucion(vista.getPanelConvolucion(), modelo);
+            new ControladorFiltrosNoLineales(vista.getPanelFiltrosNoLineales(), modelo);
             vista.setVisible(true);
         });
     }
